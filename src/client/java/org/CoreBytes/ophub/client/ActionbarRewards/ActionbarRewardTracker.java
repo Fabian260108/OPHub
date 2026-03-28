@@ -63,10 +63,10 @@ public class ActionbarRewardTracker {
         }
 
         if (actionWindowTicks > 0 || lastBlockAgeTicks <= RECENT_BLOCK_TICKS) {
-            applyReward(parsedXp, parsedMoney, client);
+            addReward(parsedXp, parsedMoney, client);
         } else {
-            pendingXp = parsedXp;
-            pendingMoney = parsedMoney;
+            pendingXp += parsedXp;
+            pendingMoney += parsedMoney;
             pendingTicks = ACTION_WINDOW_TICKS;
         }
 
@@ -99,8 +99,10 @@ public class ActionbarRewardTracker {
         }
         actionWindowTicks = ACTION_WINDOW_TICKS;
         if (pendingTicks > 0) {
-            applyReward(pendingXp, pendingMoney, MinecraftClient.getInstance());
+            addReward(pendingXp, pendingMoney, MinecraftClient.getInstance());
             pendingTicks = 0;
+            pendingXp = 0;
+            pendingMoney = 0.0;
         }
     }
 
@@ -178,12 +180,17 @@ public class ActionbarRewardTracker {
         matrices.pop();
     }
 
-    private void applyReward(int parsedXp, double parsedMoney, MinecraftClient client) {
+    private void addReward(int parsedXp, double parsedMoney, MinecraftClient client) {
         if (lastBlockPos == null) {
             return;
         }
-        xpAmount = parsedXp;
-        moneyAmount = parsedMoney;
+        if (ticksRemaining > 0) {
+            xpAmount += parsedXp;
+            moneyAmount += parsedMoney;
+        } else {
+            xpAmount = parsedXp;
+            moneyAmount = parsedMoney;
+        }
         ticksRemaining = DISPLAY_TICKS;
     }
 
