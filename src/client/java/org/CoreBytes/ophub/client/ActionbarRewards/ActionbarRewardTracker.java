@@ -9,9 +9,9 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RotationAxis;
 import org.CoreBytes.ophub.client.OPDashHUD.OPDashHUD;
-import org.joml.Quaternionf;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -143,9 +143,9 @@ public class ActionbarRewardTracker {
         matrices.push();
         matrices.translate(dx, dy, dz);
         float yaw = context.camera().getYaw();
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw + 180.0f));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
 
-        float scale = 0.04f;
+        float scale = 0.025f;
         matrices.scale(-scale, -scale, scale);
 
         float x = -totalWidth / 2.0f;
