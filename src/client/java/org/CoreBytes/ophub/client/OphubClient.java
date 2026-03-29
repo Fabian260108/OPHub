@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.CoreBytes.ophub.client.BlockOverlay.DarkOakHighlighter;
@@ -16,7 +15,6 @@ import org.CoreBytes.ophub.client.OPDashHUD.OPDashAPI;
 import org.CoreBytes.ophub.client.OPDashHUD.OPDashHUD;
 import org.CoreBytes.ophub.client.CommandsOverlay.CommandButtonScreen;
 import org.CoreBytes.ophub.client.Shop.ActionWheelScreen;
-import org.CoreBytes.ophub.client.ActionbarRewards.ActionbarRewardTracker;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.regex.Matcher;
@@ -26,7 +24,6 @@ public class OphubClient implements ClientModInitializer {
 
     public static ConfigManager shardsConfig;
     public static OPDashHUD hud;
-    private static ActionbarRewardTracker actionbarRewardTracker;
     private static KeyBinding openActionWheelKey;
     private static KeyBinding openCommandButtonsKey;
 
@@ -80,14 +77,12 @@ public class OphubClient implements ClientModInitializer {
         }
         DarkOakHighlighter.loadFromConfig(shardsConfig);
         hud = new OPDashHUD(shardsConfig);
-        actionbarRewardTracker = new ActionbarRewardTracker();
         OPDashCommand.registerCommands(shardsConfig, hud);
 
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
             if (overlayEnabled) {
                 DarkOakHighlighter.renderOverlay(context.matrixStack(), 0.0f);
             }
-            actionbarRewardTracker.renderWorld(context);
         });
         HudRenderCallback.EVENT.register((context, tickDelta) -> hud.render(context));
 
@@ -103,7 +98,6 @@ public class OphubClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> hud.tick(client));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> actionbarRewardTracker.tick());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || shardsConfig == null) {
                 return;
@@ -121,10 +115,7 @@ public class OphubClient implements ClientModInitializer {
             }
         });
 
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            actionbarRewardTracker.filterActionbarMessage(message.getString(), MinecraftClient.getInstance());
-            handleMessage(message.getString());
-        });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> handleMessage(message.getString()));
     }
 
     private void handleMessage(String rawMsg) {
@@ -163,15 +154,4 @@ public class OphubClient implements ClientModInitializer {
         return sessionPlayTimeSeconds;
     }
 
-    public static void notifyActionbar(String rawMessage) {
-        if (actionbarRewardTracker != null) {
-            actionbarRewardTracker.filterActionbarMessage(rawMessage, MinecraftClient.getInstance());
-        }
-    }
-
-    public static void notifyBlockAction(net.minecraft.util.math.BlockPos pos) {
-        if (actionbarRewardTracker != null) {
-            actionbarRewardTracker.onBlockAction(pos);
-        }
-    }
 }

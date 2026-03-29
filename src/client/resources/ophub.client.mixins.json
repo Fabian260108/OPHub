@@ -5,10 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ChatHudMixin",
-    "ClientPlayerInteractionManagerMixin",
     "EntityDisplayNameMixin",
     "EntityRendererLabelMixin",
-    "InGameHudMixin",
     "PlayerListHudMixin",
     "PlayerListEntryNameMixin",
     "HeadFeatureRendererMixin"
